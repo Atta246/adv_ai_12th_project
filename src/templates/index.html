@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101416">
+    <title>Threadline — Fashion Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="wordmark" href="{{ url_for('index') }}"><span class="mark">T</span> THREADLINE</a>
+        <span class="model-badge"><span></span> FASHION-MNIST MODEL</span>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">YOUR IMAGE, DECODED</p>
+        <h1>What are you<br><span>wearing?</span></h1>
+        <p class="intro-copy">
+          Drop in a clothing photo and let the model find its closest match.
+        </p>
+      </section>
+
+      <section class="workspace" aria-label="Image classifier">
+        <div class="upload-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">01 / UPLOAD</p>
+              <h2>Choose an image</h2>
+            </div>
+            <span class="step-number">01</span>
+          </div>
+
+          <form method="post" enctype="multipart/form-data" id="upload-form">
+            <label class="drop-zone" for="image-input" id="drop-zone">
+              <img id="image-preview" class="image-preview" alt="Selected clothing image preview" hidden>
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <span class="drop-title" id="drop-title">Drop your image here</span>
+              <span class="drop-hint" id="drop-hint">or click to browse your files</span>
+              <span class="file-types">PNG · JPG · WEBP &nbsp; / &nbsp; MAX 8 MB</span>
+              <input
+                type="file"
+                name="image"
+                id="image-input"
+                accept="image/png,image/jpeg,image/webp"
+                required
+              >
+            </label>
+
+            <p class="error-message" role="alert" {% if not error %}hidden{% endif %}>
+              {{ error or "" }}
+            </p>
+            <button type="submit" class="predict-button">
+              <span>Predict garment</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </form>
+
+          <div class="tip">
+            <span class="tip-icon">✳</span>
+            <p>For best results, use one centered garment against a plain background.</p>
+          </div>
+        </div>
+
+        <div class="result-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">02 / RESULT</p>
+              <h2>Your prediction</h2>
+            </div>
+            <span class="step-number">02</span>
+          </div>
+
+          <div id="result-body">
+          {% if predictions %}
+            <div class="result-content">
+              <div class="result-image-wrap">
+                <img
+                  src="data:image/png;base64,{{ processed_preview }}"
+                  class="processed-image"
+                  alt="28 by 28 grayscale image sent to the model"
+                >
+                <span class="image-caption">MODEL INPUT · 28 × 28</span>
+              </div>
+              <p class="result-label">CLOSEST MATCH</p>
+              <h3 class="prediction-name">{{ predictions[0].name }}</h3>
+              <div class="class-probabilities">
+                <p class="result-label">ALL CLASS PROBABILITIES</p>
+                {% for item in predictions %}
+                  <div class="class-probability{% if loop.first %} is-best{% endif %}">
+                    <div class="probability-row">
+                      <span class="probability-name">{{ item.name }}</span>
+                      <span class="probability-value">{{ "%.1f"|format(item.confidence) }}%</span>
+                    </div>
+                    <div class="probability-track">
+                      <span style="width: {{ item.confidence }}%"></span>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% else %}
+            <div class="empty-result" id="empty-result">
+              <div class="empty-art" aria-hidden="true">
+                <div class="art-frame"></div>
+                <div class="art-spark spark-one">✳</div>
+                <div class="art-spark spark-two">✳</div>
+                <div class="art-dot"></div>
+              </div>
+              <p>Your result will appear here.</p>
+              <span>10 garment categories · one quick prediction</span>
+            </div>
+          {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>BUILT WITH YOUR FASHION-MNIST MODEL</span>
+        <span>MODEL OUTPUTS ARE PREDICTIONS, NOT CERTAINTIES</span>
+      </footer>
+    </main>
+
+    <script>
+      const input = document.getElementById("image-input");
+      const dropZone = document.getElementById("drop-zone");
+      const preview = document.getElementById("image-preview");
+      const dropTitle = document.getElementById("drop-title");
+      const dropHint = document.getElementById("drop-hint");
+      const form = document.getElementById("upload-form");
+      const resultBody = document.getElementById("result-body");
+      const errorMessage = document.querySelector(".error-message");
+      const submitButton = form.querySelector(".predict-button");
+
+      function showFile(file) {
+        if (!file) return;
+        dropTitle.textContent = file.name;
+        dropHint.textContent = "Click to choose a different image";
+        preview.src = URL.createObjectURL(file);
+        preview.hidden = false;
+        dropZone.classList.add("has-image");
+      }
+
+      input.addEventListener("change", () => showFile(input.files[0]));
+      for (const eventName of ["dragenter", "dragover"]) {
+        dropZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          dropZone.classList.add("is-dragging");
+        });
+      }
+      for (const eventName of ["dragleave", "drop"]) {
+        dropZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          dropZone.classList.remove("is-dragging");
+        });
+      }
+      dropZone.addEventListener("drop", (event) => {
+        const [file] = event.dataTransfer.files;
+        if (file) {
+          input.files = event.dataTransfer.files;
+          showFile(file);
+        }
+      });
+
+      function renderPredictions(payload) {
+        const content = document.createElement("div");
+        content.className = "result-content";
+
+        const imageWrap = document.createElement("div");
+        imageWrap.className = "result-image-wrap";
+        const processedImage = document.createElement("img");
+        processedImage.className = "processed-image";
+        processedImage.alt = "28 by 28 grayscale image sent to the model";
+        processedImage.src = `data:image/png;base64,${payload.processed_preview}`;
+        const imageCaption = document.createElement("span");
+        imageCaption.className = "image-caption";
+        imageCaption.textContent = "MODEL INPUT · 28 × 28";
+        imageWrap.append(processedImage, imageCaption);
+
+        const matchLabel = document.createElement("p");
+        matchLabel.className = "result-label";
+        matchLabel.textContent = "CLOSEST MATCH";
+        const matchName = document.createElement("h3");
+        matchName.className = "prediction-name";
+        matchName.textContent = payload.predictions[0].name;
+
+        const probabilities = document.createElement("div");
+        probabilities.className = "class-probabilities";
+        const probabilitiesLabel = document.createElement("p");
+        probabilitiesLabel.className = "result-label";
+        probabilitiesLabel.textContent = "ALL CLASS PROBABILITIES";
+        probabilities.append(probabilitiesLabel);
+
+        for (const [index, prediction] of payload.predictions.entries()) {
+          const item = document.createElement("div");
+          item.className = `class-probability${index === 0 ? " is-best" : ""}`;
+
+          const row = document.createElement("div");
+          row.className = "probability-row";
+          const name = document.createElement("span");
+          name.className = "probability-name";
+          name.textContent = prediction.name;
+          const percentage = document.createElement("span");
+          percentage.className = "probability-value";
+          percentage.textContent = `${prediction.confidence.toFixed(1)}%`;
+          row.append(name, percentage);
+
+          const track = document.createElement("div");
+          track.className = "probability-track";
+          const bar = document.createElement("span");
+          bar.style.width = `${Math.max(0, Math.min(100, prediction.confidence))}%`;
+          track.append(bar);
+          item.append(row, track);
+          probabilities.append(item);
+        }
+
+        content.append(imageWrap, matchLabel, matchName, probabilities);
+        resultBody.replaceChildren(content);
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        errorMessage.hidden = true;
+        submitButton.disabled = true;
+        submitButton.querySelector("span").textContent = "Predicting...";
+
+        try {
+          const response = await fetch(form.action || window.location.href, {
+            method: "POST",
+            body: new FormData(form),
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+          });
+          const payload = await response.json();
+          if (!response.ok) {
+            throw new Error(payload.error || "Prediction failed. Try another image.");
+          }
+          renderPredictions(payload);
+        } catch (error) {
+          errorMessage.textContent = error.message || "Prediction failed. Try again.";
+          errorMessage.hidden = false;
+        } finally {
+          submitButton.disabled = false;
+          submitButton.querySelector("span").textContent = "Predict garment";
+        }
+      });
+    </script>
+  </body>
+</html>
