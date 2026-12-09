@@ -1,0 +1,315 @@
+{
+  "class_names": [
+    "T-shirt/top",
+    "Trouser",
+    "Pullover",
+    "Dress",
+    "Coat",
+    "Sandal",
+    "Shirt",
+    "Sneaker",
+    "Bag",
+    "Ankle boot"
+  ],
+  "active_model": {
+    "name": "Residual CNN (Active)",
+    "keras_name": "Residual_CNN",
+    "layers": 59,
+    "total_params": 1566586,
+    "trainable_params": 1563226,
+    "non_trainable_params": 3360,
+    "train_samples": 51000,
+    "val_samples": 9000,
+    "test_samples": 10000,
+    "train_acc": 96.95,
+    "val_acc": 96.51,
+    "test_acc": 94.07,
+    "precision_macro": 94.12,
+    "recall_macro": 94.07,
+    "f1_macro": 94.07,
+    "per_class": [
+      {
+        "index": 0,
+        "name": "T-shirt/top",
+        "precision": 91.91,
+        "recall": 85.2,
+        "f1": 88.43,
+        "support": 1000
+      },
+      {
+        "index": 1,
+        "name": "Trouser",
+        "precision": 99.3,
+        "recall": 98.8,
+        "f1": 99.05,
+        "support": 1000
+      },
+      {
+        "index": 2,
+        "name": "Pullover",
+        "precision": 90.22,
+        "recall": 93.2,
+        "f1": 91.69,
+        "support": 1000
+      },
+      {
+        "index": 3,
+        "name": "Dress",
+        "precision": 93.53,
+        "recall": 95.4,
+        "f1": 94.46,
+        "support": 1000
+      },
+      {
+        "index": 4,
+        "name": "Coat",
+        "precision": 93.05,
+        "recall": 91.0,
+        "f1": 92.01,
+        "support": 1000
+      },
+      {
+        "index": 5,
+        "name": "Sandal",
+        "precision": 99.49,
+        "recall": 98.4,
+        "f1": 98.94,
+        "support": 1000
+      },
+      {
+        "index": 6,
+        "name": "Shirt",
+        "precision": 80.85,
+        "recall": 84.0,
+        "f1": 82.39,
+        "support": 1000
+      },
+      {
+        "index": 7,
+        "name": "Sneaker",
+        "precision": 96.83,
+        "recall": 97.9,
+        "f1": 97.36,
+        "support": 1000
+      },
+      {
+        "index": 8,
+        "name": "Bag",
+        "precision": 98.51,
+        "recall": 99.2,
+        "f1": 98.85,
+        "support": 1000
+      },
+      {
+        "index": 9,
+        "name": "Ankle boot",
+        "precision": 97.5,
+        "recall": 97.6,
+        "f1": 97.55,
+        "support": 1000
+      }
+    ],
+    "confusion_matrix": [
+      [
+        852,
+        1,
+        17,
+        15,
+        2,
+        1,
+        107,
+        0,
+        5,
+        0
+      ],
+      [
+        0,
+        988,
+        0,
+        9,
+        0,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        12,
+        1,
+        932,
+        7,
+        14,
+        0,
+        33,
+        0,
+        1,
+        0
+      ],
+      [
+        6,
+        1,
+        7,
+        954,
+        12,
+        0,
+        19,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        39,
+        11,
+        910,
+        0,
+        39,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        984,
+        0,
+        12,
+        0,
+        4
+      ],
+      [
+        54,
+        2,
+        38,
+        22,
+        40,
+        0,
+        840,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        979,
+        0,
+        21
+      ],
+      [
+        3,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        0,
+        992,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        20,
+        1,
+        976
+      ]
+    ]
+  },
+  "model_comparison": [
+    {
+      "name": "Original ANN",
+      "keras_name": "ANN_Original",
+      "path": "models/saved_models/ann_final.h5",
+      "layers": 6,
+      "total_params": 535818,
+      "trainable_params": 535818,
+      "val_acc": 92.61,
+      "test_acc": 89.39,
+      "precision_macro": 89.32,
+      "recall_macro": 89.39,
+      "f1_macro": 89.31
+    },
+    {
+      "name": "Original CNN",
+      "keras_name": "CNN_Original",
+      "path": "models/saved_models/cnn_final.h5",
+      "layers": 16,
+      "total_params": 391306,
+      "trainable_params": 390858,
+      "val_acc": 96.62,
+      "test_acc": 93.48,
+      "precision_macro": 93.47,
+      "recall_macro": 93.48,
+      "f1_macro": 93.47
+    },
+    {
+      "name": "Deeper CNN",
+      "keras_name": "Deeper_CNN",
+      "path": "models/saved_models/deeper_final.h5",
+      "layers": 22,
+      "total_params": 655242,
+      "trainable_params": 654282,
+      "val_acc": 97.6,
+      "test_acc": 93.28,
+      "precision_macro": 93.28,
+      "recall_macro": 93.28,
+      "f1_macro": 93.26
+    },
+    {
+      "name": "Wider CNN",
+      "keras_name": "Wider_CNN",
+      "path": "models/saved_models/wider_final.h5",
+      "layers": 16,
+      "total_params": 1556746,
+      "trainable_params": 1555850,
+      "val_acc": 98.9,
+      "test_acc": 93.97,
+      "precision_macro": 93.98,
+      "recall_macro": 93.97,
+      "f1_macro": 93.97
+    },
+    {
+      "name": "CNN + Augmentation",
+      "keras_name": "CNN_Original",
+      "path": "models/saved_models/aug_final.h5",
+      "layers": 16,
+      "total_params": 391306,
+      "trainable_params": 390858,
+      "val_acc": 88.9,
+      "test_acc": 88.4,
+      "precision_macro": 90.46,
+      "recall_macro": 88.4,
+      "f1_macro": 88.7
+    },
+    {
+      "name": "Residual CNN (Active)",
+      "keras_name": "Residual_CNN",
+      "path": "models/saved_models_(improved_experiments)/best_fashion_mnist_model.keras",
+      "layers": 59,
+      "total_params": 1566586,
+      "trainable_params": 1563226,
+      "val_acc": 96.51,
+      "test_acc": 94.07,
+      "precision_macro": 94.12,
+      "recall_macro": 94.07,
+      "f1_macro": 94.07
+    }
+  ]
+}

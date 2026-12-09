@@ -1,5 +1,7 @@
 import base64
 import io
+import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +16,7 @@ MODEL_PATH = (
     / "saved_models_(improved_experiments)"
     / "best_fashion_mnist_model.keras"
 )
+METRICS_PATH = Path(__file__).resolve().parent / "static" / "model_metrics.json"
 
 CLASS_NAMES = [
     "T-shirt/top",
@@ -36,6 +39,11 @@ if not MODEL_PATH.is_file():
     raise FileNotFoundError(f"Trained model not found: {MODEL_PATH}")
 
 model = load_model(MODEL_PATH, compile=False)
+MODEL_METRICS = (
+    json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+    if METRICS_PATH.is_file()
+    else {}
+)
 
 
 def prepare_image(image_bytes: bytes) -> tuple[np.ndarray, str]:
@@ -76,7 +84,7 @@ def prepare_image(image_bytes: bytes) -> tuple[np.ndarray, str]:
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "GET":
-        return render_template("index.html")
+        return render_template("index.html", metrics=MODEL_METRICS)
 
     is_ajax_request = request.headers.get("X-Requested-With") == "XMLHttpRequest"
     uploaded_file = request.files.get("image")
@@ -84,23 +92,31 @@ def index():
         if is_ajax_request:
             return jsonify(error="Choose an image to get a prediction."), 400
         return render_template(
-            "index.html", error="Choose an image to get a prediction."
+            "index.html",
+            error="Choose an image to get a prediction.",
+            metrics=MODEL_METRICS,
         ), 400
 
     image_bytes = uploaded_file.read()
     if not image_bytes:
         if is_ajax_request:
             return jsonify(error="The uploaded file is empty."), 400
-        return render_template("index.html", error="The uploaded file is empty."), 400
+        return render_template(
+            "index.html", error="The uploaded file is empty.", metrics=MODEL_METRICS
+        ), 400
 
     try:
         model_input, processed_preview = prepare_image(image_bytes)
     except ValueError as error:
         if is_ajax_request:
             return jsonify(error=str(error)), 400
-        return render_template("index.html", error=str(error)), 400
+        return render_template(
+            "index.html", error=str(error), metrics=MODEL_METRICS
+        ), 400
 
+    t0 = time.perf_counter()
     scores = model.predict(model_input, verbose=0)[0]
+    inference_ms = round((time.perf_counter() - t0) * 1000, 1)
     if scores.shape != (len(CLASS_NAMES),):
         raise RuntimeError(
             f"Expected {len(CLASS_NAMES)} class scores, got shape {scores.shape}."
@@ -115,12 +131,18 @@ def index():
         for class_index in ranked_indices
     ]
     if is_ajax_request:
-        return jsonify(predictions=predictions, processed_preview=processed_preview)
+        return jsonify(
+            predictions=predictions,
+            processed_preview=processed_preview,
+            inference_ms=inference_ms,
+        )
 
     return render_template(
         "index.html",
         predictions=predictions,
         processed_preview=processed_preview,
+        inference_ms=inference_ms,
+        metrics=MODEL_METRICS,
     )
 
 
@@ -129,7 +151,9 @@ def file_too_large(_error):
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
         return jsonify(error="That image is too large. Choose a file under 8 MB."), 413
     return render_template(
-        "index.html", error="That image is too large. Choose a file under 8 MB."
+        "index.html",
+        error="That image is too large. Choose a file under 8 MB.",
+        metrics=MODEL_METRICS,
     ), 413
 
 
