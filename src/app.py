@@ -10,12 +10,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from tensorflow.keras.models import load_model
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-MODEL_PATH = (
-    PROJECT_ROOT
-    / "models"
-    / "saved_models_(improved_experiments)"
-    / "best_fashion_mnist_model.keras"
-)
+MODEL_PATH = PROJECT_ROOT / "models" / "best_fashion_mnist_model.keras"
 METRICS_PATH = Path(__file__).resolve().parent / "static" / "model_metrics.json"
 
 CLASS_NAMES = [

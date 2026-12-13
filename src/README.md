@@ -1,7 +1,7 @@
 # Fashion-MNIST image predictor
 
 This local Flask website loads the trained model from
-`models/saved_models_(improved_experiments)/best_fashion_mnist_model.keras`.
+`models/best_fashion_mnist_model.keras`.
 It accepts PNG, JPG, and WEBP files up to 8 MB. Images are converted to
 grayscale, padded to 28 × 28, normalized to 0–1, and passed to the classifier.
 Bright-background images are inverted to better match the model's dark

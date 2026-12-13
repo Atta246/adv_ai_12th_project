@@ -236,7 +236,6 @@
     {
       "name": "Original ANN",
       "keras_name": "ANN_Original",
-      "path": "models/saved_models/ann_final.h5",
       "layers": 6,
       "total_params": 535818,
       "trainable_params": 535818,
@@ -249,7 +248,6 @@
     {
       "name": "Original CNN",
       "keras_name": "CNN_Original",
-      "path": "models/saved_models/cnn_final.h5",
       "layers": 16,
       "total_params": 391306,
       "trainable_params": 390858,
@@ -262,7 +260,6 @@
     {
       "name": "Deeper CNN",
       "keras_name": "Deeper_CNN",
-      "path": "models/saved_models/deeper_final.h5",
       "layers": 22,
       "total_params": 655242,
       "trainable_params": 654282,
@@ -275,7 +272,6 @@
     {
       "name": "Wider CNN",
       "keras_name": "Wider_CNN",
-      "path": "models/saved_models/wider_final.h5",
       "layers": 16,
       "total_params": 1556746,
       "trainable_params": 1555850,
@@ -288,7 +284,6 @@
     {
       "name": "CNN + Augmentation",
       "keras_name": "CNN_Original",
-      "path": "models/saved_models/aug_final.h5",
       "layers": 16,
       "total_params": 391306,
       "trainable_params": 390858,
@@ -301,7 +296,7 @@
     {
       "name": "Residual CNN (Active)",
       "keras_name": "Residual_CNN",
-      "path": "models/saved_models_(improved_experiments)/best_fashion_mnist_model.keras",
+      "path": "models/best_fashion_mnist_model.keras",
       "layers": 59,
       "total_params": 1566586,
       "trainable_params": 1563226,
