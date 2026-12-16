@@ -7,10 +7,11 @@ from pathlib import Path
 import numpy as np
 from flask import Flask, jsonify, render_template, request
 from PIL import Image, ImageOps, UnidentifiedImageError
-from tensorflow.keras.models import load_model
+
+from model_arch import build_residual_cnn
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-MODEL_PATH = PROJECT_ROOT / "models" / "best_fashion_mnist_model.keras"
+WEIGHTS_PATH = PROJECT_ROOT / "models" / "best_fashion_mnist_model.weights.h5"
 METRICS_PATH = Path(__file__).resolve().parent / "static" / "model_metrics.json"
 
 CLASS_NAMES = [
@@ -30,10 +31,11 @@ ALLOWED_IMAGE_FORMATS = {"JPEG": "jpeg", "PNG": "png", "WEBP": "webp"}
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
 
-if not MODEL_PATH.is_file():
-    raise FileNotFoundError(f"Trained model not found: {MODEL_PATH}")
+if not WEIGHTS_PATH.is_file():
+    raise FileNotFoundError(f"Trained model weights not found: {WEIGHTS_PATH}")
 
-model = load_model(MODEL_PATH, compile=False)
+model = build_residual_cnn()
+model.load_weights(WEIGHTS_PATH)
 MODEL_METRICS = (
     json.loads(METRICS_PATH.read_text(encoding="utf-8"))
     if METRICS_PATH.is_file()

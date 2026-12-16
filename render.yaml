@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: threadline-fashion-mnist
+    runtime: python
+    plan: free
+    buildCommand: pip install -r src/requirements.txt
+    startCommand: gunicorn --chdir src --bind 0.0.0.0:$PORT --timeout 120 app:app

@@ -1,4 +1,5 @@
 Flask>=3.0,<4.0
 Pillow>=10.0
 numpy>=1.26
-tensorflow>=2.16
+tensorflow-cpu>=2.16
+gunicorn>=22.0
