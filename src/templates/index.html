@@ -3,62 +3,24 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#101416">
+    <meta name="theme-color" content="#FAF9F6">
     <title>Threadline — Fashion-MNIST Residual CNN &amp; Metrics</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   </head>
   <body>
     {% set active = metrics.get('active_model', {}) %}
-    {% set comparison = metrics.get('model_comparison', []) %}
     <main class="page-shell">
       <header class="topbar">
-        <a class="wordmark" href="{{ url_for('index') }}"><span class="mark">T</span> THREADLINE</a>
-        <nav class="topnav" aria-label="Page sections">
-          <a href="#classifier">Classifier</a>
-          <a href="#architecture">Architecture</a>
-          <a href="#benchmarks">Benchmarks</a>
-          <a href="#metrics">Metrics</a>
-        </nav>
-        <span class="model-badge"><span></span> {{ active.get('keras_name', 'RESIDUAL_CNN') | upper }} · {{ "%.2f"|format(active.get('test_acc', 94.07)) }}% TEST</span>
+        <a class="wordmark" href="{{ url_for('index') }}"><span class="mark">T</span> Threadline</a>
+        <span class="model-badge"><span></span> {{ active.get('keras_name', 'RESIDUAL_CNN') | upper }} · {{ "%.2f"|format(active.get('test_acc', 94.07)) }}% ACC</span>
       </header>
-
-      <section class="intro">
-        <p class="eyebrow">FASHION-MNIST · 59-LAYER RESIDUAL CNN</p>
-        <h1>What are you<br><span>wearing?</span></h1>
-        <p class="intro-copy">
-          Drop in a clothing photo for instant classification, then inspect the 28×28 ResNet-inspired architecture, model benchmarks, and per-class evaluation metrics.
-        </p>
-
-        <div class="kpi-strip" aria-label="Active model key metrics">
-          <article class="kpi-card is-accent">
-            <span class="kpi-label">HELD-OUT TEST ACCURACY</span>
-            <strong class="kpi-value">{{ "%.2f"|format(active.get('test_acc', 94.07)) }}%</strong>
-            <span class="kpi-sub">10,000 test images · +0.10% vs Wider CNN</span>
-          </article>
-          <article class="kpi-card">
-            <span class="kpi-label">MACRO F1 / PRECISION</span>
-            <strong class="kpi-value">{{ "%.2f"|format(active.get('f1_macro', 94.07)) }}%</strong>
-            <span class="kpi-sub">Precision {{ "%.2f"|format(active.get('precision_macro', 94.12)) }}% · Recall {{ "%.2f"|format(active.get('recall_macro', 94.07)) }}%</span>
-          </article>
-          <article class="kpi-card">
-            <span class="kpi-label">VALIDATION ACCURACY</span>
-            <strong class="kpi-value">{{ "%.2f"|format(active.get('val_acc', 96.51)) }}%</strong>
-            <span class="kpi-sub">9,000 val · {{ "%.2f"|format(active.get('train_acc', 96.95)) }}% train</span>
-          </article>
-          <article class="kpi-card">
-            <span class="kpi-label">TRAINABLE PARAMETERS</span>
-            <strong class="kpi-value">{{ "%.2f"|format(active.get('trainable_params', 1563226) / 1000000) }}M</strong>
-            <span class="kpi-sub">{{ "{:,}".format(active.get('trainable_params', 1563226)) }} trainable · {{ active.get('layers', 59) }} layers</span>
-          </article>
-        </div>
-      </section>
 
       <section class="workspace" id="classifier" aria-label="Image classifier">
         <div class="upload-panel">
           <div class="panel-heading">
             <div>
               <p class="eyebrow">01 / UPLOAD</p>
-              <h2>Choose an image</h2>
+              <h2>Choose a garment</h2>
             </div>
             <span class="step-number">01</span>
           </div>
@@ -69,7 +31,7 @@
               <span class="upload-icon" aria-hidden="true">↑</span>
               <span class="drop-title" id="drop-title">Drop your image here</span>
               <span class="drop-hint" id="drop-hint">or click to browse your files</span>
-              <span class="file-types">PNG · JPG · WEBP &nbsp; / &nbsp; MAX 8 MB</span>
+              <span class="file-types">PNG · JPG · WEBP &nbsp;/&nbsp; MAX 8 MB</span>
               <input
                 type="file"
                 name="image"
@@ -90,7 +52,7 @@
 
           <div class="tip">
             <span class="tip-icon">✳</span>
-            <p>For best results, use one centered garment against a plain background. Light backgrounds are automatically inverted to match Fashion-MNIST.</p>
+            <p>Use one centered garment against a plain background. Light backgrounds are automatically inverted to match Fashion-MNIST.</p>
           </div>
         </div>
 
@@ -136,7 +98,6 @@
               <div class="empty-art" aria-hidden="true">
                 <div class="art-frame"></div>
                 <div class="art-spark spark-one">✳</div>
-                <div class="art-spark spark-two">✳</div>
                 <div class="art-dot"></div>
               </div>
               <p>Your result will appear here.</p>
@@ -147,190 +108,183 @@
         </div>
       </section>
 
-      <!-- 03 / ARCHITECTURE EXPLORER -->
-      <section class="story-section" id="architecture" aria-label="Model architecture">
+      <!-- MODEL INSIGHTS -->
+      <section class="insights-section" id="insights" aria-label="Model insights">
         <div class="section-header">
           <div>
-            <p class="eyebrow">03 / ARCHITECTURE</p>
-            <h2>Inside the 28×28 Residual CNN</h2>
+            <p class="eyebrow">03 / MODEL INSIGHTS</p>
+            <h2>Explore the model</h2>
           </div>
+          <nav class="insight-tabnav" role="tablist" aria-label="Model insight sections">
+            <button type="button" class="insight-tab is-active" data-panel="overview" role="tab" aria-selected="true">Overview</button>
+            <button type="button" class="insight-tab" data-panel="architecture" role="tab" aria-selected="false">Architecture</button>
+            <button type="button" class="insight-tab" data-panel="diagnostics" role="tab" aria-selected="false">Diagnostics</button>
+          </nav>
+        </div>
+
+        <!-- OVERVIEW -->
+        <div class="insight-panel is-active" data-panel="overview">
+          <div class="kpi-strip" aria-label="Active model key metrics">
+            <article class="kpi-card is-accent">
+              <span class="kpi-label">HELD-OUT TEST ACCURACY</span>
+              <strong class="kpi-value">{{ "%.2f"|format(active.get('test_acc', 94.07)) }}%</strong>
+              <span class="kpi-sub">10,000 test images</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">MACRO F1 / PRECISION</span>
+              <strong class="kpi-value">{{ "%.2f"|format(active.get('f1_macro', 94.07)) }}%</strong>
+              <span class="kpi-sub">Precision {{ "%.2f"|format(active.get('precision_macro', 94.12)) }}% · Recall {{ "%.2f"|format(active.get('recall_macro', 94.07)) }}%</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">VALIDATION ACCURACY</span>
+              <strong class="kpi-value">{{ "%.2f"|format(active.get('val_acc', 96.51)) }}%</strong>
+              <span class="kpi-sub">9,000 val · {{ "%.2f"|format(active.get('train_acc', 96.95)) }}% train</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">TRAINABLE PARAMETERS</span>
+              <strong class="kpi-value">{{ "%.2f"|format(active.get('trainable_params', 1563226) / 1000000) }}M</strong>
+              <span class="kpi-sub">{{ "{:,}".format(active.get('trainable_params', 1563226)) }} trainable · {{ active.get('layers', 59) }} layers</span>
+            </article>
+          </div>
+
+          <div class="insights-grid">
+            <article class="insight-card">
+              <span class="insight-tag">WHY RESIDUAL CNN WINS</span>
+              <h3>94.07% Test Accuracy</h3>
+              <p>Skip connections and a 3×3 stride-1 stem preserve fine silhouette details across 59 layers while Global Average Pooling prevents dense-layer overfitting.</p>
+            </article>
+            <article class="insight-card">
+              <span class="insight-tag">MILD AUGMENTATION</span>
+              <h3>±4% Shift / Zoom</h3>
+              <p>Mild ±4% shift/zoom transforms with zero-padding and ±5.4° rotation preserve garment edges without distorting the 28×28 silhouettes.</p>
+            </article>
+            <article class="insight-card">
+              <span class="insight-tag">GENERALIZATION</span>
+              <h3>Train/Val/Test Gap</h3>
+              <p>96.95% train, 96.51% val, and 94.07% test accuracy show the Residual CNN generalizes well to unseen garments without overfitting.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- ARCHITECTURE -->
+        <div class="insight-panel" data-panel="architecture">
           <p class="section-lead">
             Unlike ImageNet ResNets that immediately downsample with a 7×7 stride-2 stem, <strong>Residual_CNN</strong> preserves full 28×28 resolution through Stage 1 and uses skip connections + Global Average Pooling across 59 layers.
           </p>
-        </div>
 
-        <div class="arch-pipeline" role="tablist" aria-label="Residual CNN stages">
-          <button type="button" class="arch-node is-active" data-stage="input" role="tab" aria-selected="true">
-            <span class="arch-tag">INPUT</span>
-            <strong>28 × 28 × 1</strong>
-            <span>Grayscale [0, 1]</span>
-          </button>
-          <span class="arch-arrow" aria-hidden="true">→</span>
-          <button type="button" class="arch-node" data-stage="stem" role="tab" aria-selected="false">
-            <span class="arch-tag">STEM</span>
-            <strong>3×3 · 48 ch</strong>
-            <span>Stride 1 · BN + ReLU</span>
-          </button>
-          <span class="arch-arrow" aria-hidden="true">→</span>
-          <button type="button" class="arch-node" data-stage="stage1" role="tab" aria-selected="false">
-            <span class="arch-tag">STAGE 1</span>
-            <strong>2× ResBlock · 48</strong>
-            <span>28 × 28 · Drop 0.10</span>
-          </button>
-          <span class="arch-arrow" aria-hidden="true">→</span>
-          <button type="button" class="arch-node" data-stage="stage2" role="tab" aria-selected="false">
-            <span class="arch-tag">STAGE 2</span>
-            <strong>2× ResBlock · 96</strong>
-            <span>14 × 14 · 1×1 Proj</span>
-          </button>
-          <span class="arch-arrow" aria-hidden="true">→</span>
-          <button type="button" class="arch-node" data-stage="stage3" role="tab" aria-selected="false">
-            <span class="arch-tag">STAGE 3</span>
-            <strong>2× ResBlock · 192</strong>
-            <span>7 × 7 · 1×1 Proj</span>
-          </button>
-          <span class="arch-arrow" aria-hidden="true">→</span>
-          <button type="button" class="arch-node" data-stage="head" role="tab" aria-selected="false">
-            <span class="arch-tag">HEAD</span>
-            <strong>GAP → Dense 10</strong>
-            <span>Drop 0.30 · Softmax</span>
-          </button>
-        </div>
+          <div class="arch-pipeline" role="tablist" aria-label="Residual CNN stages">
+            <button type="button" class="arch-node is-active" data-stage="input" role="tab" aria-selected="true">
+              <span class="arch-tag">INPUT</span>
+              <strong>28 × 28 × 1</strong>
+              <span>Grayscale [0, 1]</span>
+            </button>
+            <span class="arch-arrow" aria-hidden="true">→</span>
+            <button type="button" class="arch-node" data-stage="stem" role="tab" aria-selected="false">
+              <span class="arch-tag">STEM</span>
+              <strong>3×3 · 48 ch</strong>
+              <span>Stride 1 · BN + ReLU</span>
+            </button>
+            <span class="arch-arrow" aria-hidden="true">→</span>
+            <button type="button" class="arch-node" data-stage="stage1" role="tab" aria-selected="false">
+              <span class="arch-tag">STAGE 1</span>
+              <strong>2× ResBlock · 48</strong>
+              <span>28 × 28 · Drop 0.10</span>
+            </button>
+            <span class="arch-arrow" aria-hidden="true">→</span>
+            <button type="button" class="arch-node" data-stage="stage2" role="tab" aria-selected="false">
+              <span class="arch-tag">STAGE 2</span>
+              <strong>2× ResBlock · 96</strong>
+              <span>14 × 14 · 1×1 Proj</span>
+            </button>
+            <span class="arch-arrow" aria-hidden="true">→</span>
+            <button type="button" class="arch-node" data-stage="stage3" role="tab" aria-selected="false">
+              <span class="arch-tag">STAGE 3</span>
+              <strong>2× ResBlock · 192</strong>
+              <span>7 × 7 · 1×1 Proj</span>
+            </button>
+            <span class="arch-arrow" aria-hidden="true">→</span>
+            <button type="button" class="arch-node" data-stage="head" role="tab" aria-selected="false">
+              <span class="arch-tag">HEAD</span>
+              <strong>GAP → Dense 10</strong>
+              <span>Drop 0.30 · Softmax</span>
+            </button>
+          </div>
 
-        <div class="arch-inspector" id="arch-inspector">
-          <div class="inspector-meta">
-            <span class="inspector-pill" id="insp-shape">Output: (28, 28, 1)</span>
-            <span class="inspector-pill" id="insp-ops">Preprocessing: EXIF → Grayscale → Auto-Invert → Pad</span>
-          </div>
-          <h3 id="insp-title">Normalized 28×28 Grayscale Input</h3>
-          <p id="insp-desc">
-            Uploaded photos are converted to single-channel luminance, checked along the outer border to invert bright backgrounds, Lanczos-padded to 28×28, and scaled to [0, 1] to match Fashion-MNIST training data.
-          </p>
-        </div>
-
-        <div class="preprocess-strip">
-          <div class="prep-step">
-            <span>01</span>
-            <strong>EXIF &amp; Grayscale</strong>
-            <p>Strips orientation metadata and collapses RGB to luminance.</p>
-          </div>
-          <div class="prep-step">
-            <span>02</span>
-            <strong>Border Auto-Invert</strong>
-            <p>Inverts bright backgrounds (median border &gt; 127) to dark.</p>
-          </div>
-          <div class="prep-step">
-            <span>03</span>
-            <strong>28×28 Lanczos Pad</strong>
-            <p>Preserves garment aspect ratio without stretching.</p>
-          </div>
-          <div class="prep-step">
-            <span>04</span>
-            <strong>AdamW + Mild Aug</strong>
-            <p>Trained with CosineDecay, ±4% shift/zoom, and ±5.4° rotation.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 04 / MODEL BENCHMARKS -->
-      <section class="story-section" id="benchmarks" aria-label="Model benchmarks">
-        <div class="section-header">
-          <div>
-            <p class="eyebrow">04 / BENCHMARKS</p>
-            <h2>Model Evolution &amp; Comparison</h2>
-          </div>
-          <div class="metric-tabs" role="tablist" aria-label="Comparison metric">
-            <button type="button" class="metric-tab is-active" data-metric="test_acc">Test Accuracy</button>
-            <button type="button" class="metric-tab" data-metric="val_acc">Val Accuracy</button>
-            <button type="button" class="metric-tab" data-metric="f1_macro">Macro F1</button>
-            <button type="button" class="metric-tab" data-metric="trainable_params">Parameters</button>
-          </div>
-        </div>
-
-        <div class="benchmark-card">
-          <div class="benchmark-list" id="benchmark-list">
-            {% for item in comparison | sort(attribute='test_acc', reverse=True) %}
-              <div class="bench-row{% if 'Residual' in item.name %} is-winner{% endif %}"
-                   data-test_acc="{{ item.test_acc }}"
-                   data-val_acc="{{ item.val_acc }}"
-                   data-f1_macro="{{ item.f1_macro }}"
-                   data-trainable_params="{{ item.trainable_params }}">
-                <div class="bench-info">
-                  <span class="bench-name">{{ item.name }}</span>
-                  <span class="bench-meta">{{ item.layers }} layers · {{ "{:,}".format(item.trainable_params) }} params</span>
-                </div>
-                <div class="bench-bar-wrap">
-                  <div class="bench-bar-track">
-                    <span class="bench-bar-fill" style="width: {{ item.test_acc }}%"></span>
-                  </div>
-                  <span class="bench-value">{{ "%.2f"|format(item.test_acc) }}%</span>
-                </div>
-              </div>
-            {% endfor %}
-          </div>
-        </div>
-
-        <div class="insights-grid">
-          <article class="insight-card">
-            <span class="insight-tag">WHY RESIDUAL CNN WINS</span>
-            <h3>94.07% Test Accuracy</h3>
-            <p>Skip connections and a 3×3 stride-1 stem preserve fine silhouette details across 59 layers while Global Average Pooling prevents dense-layer overfitting.</p>
-          </article>
-          <article class="insight-card">
-            <span class="insight-tag">AUGMENTATION LESSON</span>
-            <h3>88.40% → Fixed</h3>
-            <p>Aggressive 15° rotations and 10% shifts with edge-smearing padding distorted 28×28 garments; mild ±4% transforms with zero-padding preserve edges.</p>
-          </article>
-          <article class="insight-card">
-            <span class="insight-tag">CAPACITY VS. GENERALIZATION</span>
-            <h3>Wider vs. Deeper</h3>
-            <p>Wider CNN (93.97%) reached 98.90% on validation due to its 1.18M-param dense layer; Residual CNN generalizes better on the untouched test set.</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- 05 / PER-CLASS METRICS & CONFUSION MATRIX -->
-      <section class="story-section" id="metrics" aria-label="Detailed metrics and confusion matrix">
-        <div class="section-header">
-          <div>
-            <p class="eyebrow">05 / DIAGNOSTICS</p>
-            <h2>Per-Class Metrics &amp; Confusion Matrix</h2>
-          </div>
-          <div class="metric-tabs" role="tablist" aria-label="Sort classes">
-            <button type="button" class="sort-tab is-active" data-sort="index">Class Order (0–9)</button>
-            <button type="button" class="sort-tab" data-sort="f1">Sort by F1-Score</button>
-          </div>
-        </div>
-
-        <div class="diagnostics-grid">
-          <div class="per-class-panel">
-            <div class="panel-subhead">
-              <p class="result-label">PER-CLASS TEST PERFORMANCE (N = 10,000)</p>
+          <div class="arch-inspector" id="arch-inspector">
+            <div class="inspector-meta">
+              <span class="inspector-pill" id="insp-shape">Output: (28, 28, 1)</span>
+              <span class="inspector-pill" id="insp-ops">Preprocessing: EXIF → Grayscale → Auto-Invert → Pad</span>
             </div>
-            <div class="class-metric-list" id="class-metric-list">
-              {% for cls in active.get('per_class', []) %}
-                <div class="class-metric-row" data-index="{{ cls.index }}" data-f1="{{ cls.f1 }}">
-                  <div class="cm-row-top">
-                    <span class="cm-name"><em>{{ cls.index }}</em> {{ cls.name }}</span>
-                    <span class="cm-scores">P {{ "%.1f"|format(cls.precision) }}% · R {{ "%.1f"|format(cls.recall) }}% · <strong>F1 {{ "%.2f"|format(cls.f1) }}%</strong></span>
-                  </div>
-                  <div class="probability-track">
-                    <span style="width: {{ cls.f1 }}%"></span>
-                  </div>
-                </div>
-              {% endfor %}
-            </div>
-          </div>
-
-          <div class="confusion-panel">
-            <div class="panel-subhead">
-              <p class="result-label">10×10 CONFUSION MATRIX (HOVER ANY CELL)</p>
-              <span class="cm-hover-readout" id="cm-readout">Diagonal = correct predictions</span>
-            </div>
-            <div class="cm-grid-wrap" id="cm-grid-wrap"></div>
-            <p class="cm-footnote">
-              Strongest classes: <strong>Trouser (99.05% F1)</strong>, <strong>Sandal (98.94%)</strong>, <strong>Bag (98.85%)</strong>. Primary confusion: <strong>T-shirt/top ↔ Shirt</strong> (107 + 54 samples).
+            <h3 id="insp-title">Normalized 28×28 Grayscale Input</h3>
+            <p id="insp-desc">
+              Uploaded photos are converted to single-channel luminance, checked along the outer border to invert bright backgrounds, Lanczos-padded to 28×28, and scaled to [0, 1] to match Fashion-MNIST training data.
             </p>
+          </div>
+
+          <div class="preprocess-strip">
+            <div class="prep-step">
+              <span>01</span>
+              <strong>EXIF &amp; Grayscale</strong>
+              <p>Strips orientation metadata and collapses RGB to luminance.</p>
+            </div>
+            <div class="prep-step">
+              <span>02</span>
+              <strong>Border Auto-Invert</strong>
+              <p>Inverts bright backgrounds (median border &gt; 127) to dark.</p>
+            </div>
+            <div class="prep-step">
+              <span>03</span>
+              <strong>28×28 Lanczos Pad</strong>
+              <p>Preserves garment aspect ratio without stretching.</p>
+            </div>
+            <div class="prep-step">
+              <span>04</span>
+              <strong>AdamW + Mild Aug</strong>
+              <p>Trained with CosineDecay, ±4% shift/zoom, and ±5.4° rotation.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIAGNOSTICS -->
+        <div class="insight-panel" data-panel="diagnostics">
+          <div class="panel-subhead">
+            <p class="result-label">PER-CLASS TEST PERFORMANCE &amp; 10×10 CONFUSION MATRIX</p>
+            <div class="metric-tabs" role="tablist" aria-label="Sort classes">
+              <button type="button" class="sort-tab is-active" data-sort="index">Class Order (0–9)</button>
+              <button type="button" class="sort-tab" data-sort="f1">Sort by F1-Score</button>
+            </div>
+          </div>
+
+          <div class="diagnostics-grid">
+            <div class="per-class-panel">
+              <div class="panel-subhead">
+                <p class="result-label">PER-CLASS (N = 10,000)</p>
+              </div>
+              <div class="class-metric-list" id="class-metric-list">
+                {% for cls in active.get('per_class', []) %}
+                  <div class="class-metric-row" data-index="{{ cls.index }}" data-f1="{{ cls.f1 }}">
+                    <div class="cm-row-top">
+                      <span class="cm-name"><em>{{ cls.index }}</em> {{ cls.name }}</span>
+                      <span class="cm-scores">P {{ "%.1f"|format(cls.precision) }}% · R {{ "%.1f"|format(cls.recall) }}% · <strong>F1 {{ "%.2f"|format(cls.f1) }}%</strong></span>
+                    </div>
+                    <div class="probability-track">
+                      <span style="width: {{ cls.f1 }}%"></span>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="confusion-panel">
+              <div class="panel-subhead">
+                <p class="result-label">CONFUSION MATRIX (HOVER ANY CELL)</p>
+                <span class="cm-hover-readout" id="cm-readout">Diagonal = correct predictions</span>
+              </div>
+              <div class="cm-grid-wrap" id="cm-grid-wrap"></div>
+              <p class="cm-footnote">
+                Strongest classes: <strong>Trouser (99.05% F1)</strong>, <strong>Sandal (98.94%)</strong>, <strong>Bag (98.85%)</strong>. Primary confusion: <strong>T-shirt/top ↔ Shirt</strong> (107 + 54 samples).
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -392,15 +346,26 @@
 
         const imageWrap = document.createElement("div");
         imageWrap.className = "result-image-wrap";
+
+        if (preview.src && !preview.hidden) {
+          const originalImage = document.createElement("img");
+          originalImage.className = "original-image";
+          originalImage.alt = "Original uploaded image";
+          originalImage.src = preview.src;
+          imageWrap.appendChild(originalImage);
+        }
+
         const processedImage = document.createElement("img");
         processedImage.className = "processed-image";
         processedImage.alt = "28 by 28 grayscale image sent to the model";
         processedImage.src = `data:image/png;base64,${payload.processed_preview}`;
+        imageWrap.appendChild(processedImage);
+
         const imageCaption = document.createElement("span");
         imageCaption.className = "image-caption";
         const latencyText = payload.inference_ms !== undefined ? ` · ${payload.inference_ms} MS` : "";
         imageCaption.textContent = `MODEL INPUT · 28 × 28${latencyText}`;
-        imageWrap.append(processedImage, imageCaption);
+        imageWrap.append(imageCaption);
 
         const matchLabel = document.createElement("p");
         matchLabel.className = "result-label";
@@ -448,6 +413,7 @@
         errorMessage.hidden = true;
         submitButton.disabled = true;
         submitButton.querySelector("span").textContent = "Predicting...";
+        resultBody.classList.add("is-loading");
 
         try {
           const response = await fetch(form.action || window.location.href, {
@@ -466,10 +432,29 @@
         } finally {
           submitButton.disabled = false;
           submitButton.querySelector("span").textContent = "Predict garment";
+          resultBody.classList.remove("is-loading");
         }
       });
 
-      // --- 2. Interactive Architecture Explorer ---
+      // --- 2. Insight Tabs ---
+      const insightTabs = document.querySelectorAll(".insight-tab");
+      const insightPanels = document.querySelectorAll(".insight-panel");
+      insightTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          insightTabs.forEach((t) => {
+            t.classList.remove("is-active");
+            t.setAttribute("aria-selected", "false");
+          });
+          tab.classList.add("is-active");
+          tab.setAttribute("aria-selected", "true");
+          const target = tab.dataset.panel;
+          insightPanels.forEach((panel) => {
+            panel.classList.toggle("is-active", panel.dataset.panel === target);
+          });
+        });
+      });
+
+      // --- 3. Interactive Architecture Explorer ---
       const STAGE_DETAILS = {
         input: {
           shape: "Output: (28, 28, 1)",
@@ -528,35 +513,7 @@
         });
       });
 
-      // --- 3. Interactive Benchmark Metric Switcher ---
-      const metricTabs = document.querySelectorAll(".metric-tab");
-      const benchList = document.getElementById("benchmark-list");
-      metricTabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          metricTabs.forEach((t) => t.classList.remove("is-active"));
-          tab.classList.add("is-active");
-          const metricKey = tab.dataset.metric;
-          const rows = Array.from(benchList.querySelectorAll(".bench-row"));
-          const maxParams = Math.max(...rows.map((r) => Number(r.dataset.trainable_params)));
-
-          rows.sort((a, b) => Number(b.dataset[metricKey]) - Number(a.dataset[metricKey]));
-          rows.forEach((row) => {
-            const val = Number(row.dataset[metricKey]);
-            const fill = row.querySelector(".bench-bar-fill");
-            const label = row.querySelector(".bench-value");
-            if (metricKey === "trainable_params") {
-              fill.style.width = `${(val / maxParams) * 100}%`;
-              label.textContent = `${(val / 1000000).toFixed(2)}M`;
-            } else {
-              fill.style.width = `${val}%`;
-              label.textContent = `${val.toFixed(2)}%`;
-            }
-            benchList.appendChild(row);
-          });
-        });
-      });
-
-      // --- 4. Sortable Per-Class Metrics ---
+      // --- 5. Sortable Per-Class Metrics ---
       const sortTabs = document.querySelectorAll(".sort-tab");
       const classList = document.getElementById("class-metric-list");
       sortTabs.forEach((tab) => {
@@ -574,7 +531,7 @@
         });
       });
 
-      // --- 5. Interactive 10x10 Confusion Matrix ---
+      // --- 6. Interactive 10x10 Confusion Matrix ---
       (function buildConfusionMatrix() {
         const active = METRICS_DATA.active_model;
         const names = METRICS_DATA.class_names || [];
@@ -617,10 +574,10 @@
             td.textContent = count;
             if (isDiag) {
               td.className = "is-diag";
-              td.style.backgroundColor = `rgba(211, 242, 106, ${0.18 + ratio * 0.62})`;
+              td.style.backgroundColor = `rgba(29, 78, 216, ${0.1 + ratio * 0.68})`;
             } else if (count > 0) {
               td.className = "is-off";
-              td.style.backgroundColor = `rgba(228, 134, 96, ${Math.min(0.75, 0.12 + ratio * 3.5)})`;
+              td.style.backgroundColor = `rgba(20, 20, 20, ${Math.min(0.55, 0.06 + ratio * 2.4)})`;
             }
             td.addEventListener("mouseenter", () => {
               readout.textContent = `True: ${names[rIdx]} → Pred: ${names[cIdx]} · ${count} (${(ratio * 100).toFixed(1)}%)`;
